@@ -101,7 +101,7 @@ def use_client(monkeypatch):
 
     def use(**kwargs):
         client = FakeClient(**kwargs)
-        monkeypatch.setattr(adsfetch, "_client_from_environment", lambda: client)
+        monkeypatch.setattr(adsfetch, "_client_from_environment", lambda **options: client)
         return client
 
     return use

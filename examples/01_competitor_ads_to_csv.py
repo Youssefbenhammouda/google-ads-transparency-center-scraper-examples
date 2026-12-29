@@ -43,7 +43,7 @@ def main(argv=None):
 
     write_csv(result.ads, args.output)
     _cli.print_lookups(result)
-    print(f"Wrote {len(result.ads)} ads to {args.output}")
+    _cli.show(f"Wrote {len(result.ads)} ads to {args.output}")
     return _cli.exit_code(result)
 
 

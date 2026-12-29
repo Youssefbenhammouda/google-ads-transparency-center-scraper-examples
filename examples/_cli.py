@@ -48,24 +48,29 @@ def run(args, advertisers, **options):
     return adsfetch.fetch_ads(advertisers, max_total_charge_usd=args.max_charge, **options)
 
 
+def show(text):
+    """Print text that can come from the server, without the token."""
+    print(adsfetch.redact(text))
+
+
 def print_run_problem(result):
     """Say so if the run itself did not succeed."""
     if result.run_status != "SUCCEEDED":
-        print(f"The run {result.run_id} ended as {result.run_status}. {adsfetch.CHARGE_NOTE}")
+        show(f"The run {result.run_id} ended as {result.run_status}. {adsfetch.CHARGE_NOTE}")
 
 
 def print_lookups(result):
     """Print the status and reason of every lookup."""
     print_run_problem(result)
     for lookup in result.summary:
-        print(f"{lookup['entry']}: {lookup['status']}, {lookup['adsReturned']} ads. {lookup['reason']}")
+        show(f"{lookup['entry']}: {lookup['status']}, {lookup['adsReturned']} ads. {lookup['reason']}")
     counted = sum(lookup["adsReturned"] for lookup in result.summary)
     if len(result.ads) < counted:
-        print(f"Warning: read {len(result.ads)} rows, but the summary counts {counted}. See run {result.run_id}.")
+        show(f"Warning: read {len(result.ads)} rows, but the summary counts {counted}. See run {result.run_id}.")
 
 
 def print_ad(ad):
-    print(f"  {ad['format']:<7} {ad['firstShown']} to {ad['lastShown']}  {ad['advertiserName']}  {ad['adUrl']}")
+    show(f"  {ad['format']:<7} {ad['firstShown']} to {ad['lastShown']}  {ad['advertiserName']}  {ad['adUrl']}")
 
 
 def exit_code(result):

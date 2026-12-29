@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 
 import impit  # the HTTP library of apify-client, which lets its errors through
 from apify_client import ApifyClient
-from apify_client.errors import ApifyClientError
+from apify_client.errors import ApifyApiError, ApifyClientError
 
 ACTOR = "youssefb/google-ads-transparency-center-scraper"
 SUMMARY_KEY = "RUN_SUMMARY"
@@ -118,25 +118,35 @@ def fetch_ads(advertisers, *, max_total_charge_usd=DEFAULT_MAX_CHARGE_USD, clien
     is the spending limit of the run. Read the summary before trusting the ads:
     a lookup without ads can be blocked, not only empty.
 
+    The request that starts the run is sent once, because each repeat could start
+    another paid run. A `client` you pass is used as it is, so build it with
+    `max_retries=0`: by default apify-client repeats that request when it fails.
+
     Raise ValueError for bad input, and AdsFetchError if the token is not usable,
     Apify cannot be reached or answers with an error, or there is no summary.
     """
     run_input = build_input(advertisers, **options)
     limit = spending_limit(max_total_charge_usd)
+    # Reading is safe to repeat, starting is not.
+    starter = client or _client_from_environment(max_retries=0)
     client = client or _client_from_environment()
 
-    with _plain_errors("If the connection broke midway, a run may have started: check Apify Console."):
-        run = client.actor(ACTOR).start(run_input=run_input, max_total_charge_usd=limit)
+    with _plain_errors(
+        "The answer to the start request was lost or unusable, so a run may have started: "
+        "check Apify Console before you try again.",
+        unless_refused=True,
+    ):
+        run = starter.actor(ACTOR).start(run_input=run_input, max_total_charge_usd=limit)
     # Shown at once: if the wait is interrupted, the run goes on and can be found by this ID.
-    print(f"Started run {run.id}, spending limit ${limit}. Waiting for it to end.", file=sys.stderr)
+    print(redact(f"Started run {run.id}, spending limit ${limit}. Waiting for it to end."), file=sys.stderr)
     with _plain_errors(f"Run {run.id} was started and may still be going: see it in Apify Console."):
         run = client.run(run.id).wait_for_finish() or run
         record = client.key_value_store(run.default_key_value_store_id).get_record(SUMMARY_KEY)
         ads = list(client.dataset(run.default_dataset_id).iterate_items()) if record else []
 
     if record is None:
-        detail = f": {redact(run.status_message)}" if run.status_message else ""
-        raise AdsFetchError(f"Run {run.id} ended as {run.status} without a summary{detail}\n{CHARGE_NOTE}")
+        detail = f": {run.status_message}" if run.status_message else ""
+        raise AdsFetchError(redact(f"Run {run.id} ended as {run.status} without a summary{detail}\n{CHARGE_NOTE}"))
     return FetchResult(ads=ads, summary=record["value"], run_id=run.id, run_status=run.status)
 
 
@@ -150,20 +160,34 @@ def _check_date(value):
 
 
 @contextmanager
-def _plain_errors(advice):
-    """Turn errors of the client and the network into a short AdsFetchError without the token."""
+def _plain_errors(advice, *, unless_refused=False):
+    """Turn errors of the client and the network into a short AdsFetchError without the token.
+
+    With `unless_refused`, the advice is left out if the API clearly refused the request.
+    """
+    advice = redact(advice)
     try:
         yield
-    except ApifyClientError as error:
+    except ApifyApiError as error:
         text = textwrap.shorten(redact(error), 300)
-        raise AdsFetchError(f"Apify's API request failed: {text} {advice}") from None
+        if not text.endswith((".", "!", "?")):
+            text += "."
+        # After a repeat, an earlier attempt may have got through even if the last one was refused.
+        refused = 400 <= error.status_code < 500 and error.attempt == 1
+        if not (unless_refused and refused):
+            text += f" {advice}"
+        raise AdsFetchError(f"Apify's API request failed: {text}") from None
+    except (ApifyClientError, ValueError) as error:
+        # The client raises these for an answer it cannot use. Their text can quote part of it.
+        name = type(error).__name__
+        raise AdsFetchError(f"Apify's API gave an answer that could not be read ({name}). {advice}") from None
     except (impit.HTTPError, OSError) as error:
         # The text of these errors can quote the request, so only their name is shown.
         name = type(error).__name__
         raise AdsFetchError(f"Could not reach Apify's API ({name}). Check your connection. {advice}") from None
 
 
-def _client_from_environment():
+def _client_from_environment(**options):
     token = os.environ.get("APIFY_TOKEN", "").strip()
     if not token:
         raise AdsFetchError("Set the APIFY_TOKEN environment variable to your Apify API token.")
@@ -172,4 +196,4 @@ def _client_from_environment():
         raise AdsFetchError(
             "APIFY_TOKEN has a space, a line break or another character that a token cannot have. Copy the token again."
         )
-    return ApifyClient(token=token)
+    return ApifyClient(token=token, **options)

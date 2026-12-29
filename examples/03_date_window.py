@@ -24,12 +24,12 @@ def main(argv=None):
         return 0
 
     _cli.print_lookups(result)
-    print(f"Fetched ads per format, at most {args.max_ads} ads for each advertiser or domain:")
+    _cli.show(f"Fetched ads per format, at most {args.max_ads} ads for each advertiser or domain:")
     for name, count in Counter(ad["format"] for ad in result.ads).most_common():
-        print(f"  {name}: {count}")
+        _cli.show(f"  {name}: {count}")
     code = _cli.exit_code(result)
     if code:
-        print("The run or a lookup did not finish, so these counts are not whole.")
+        _cli.show("The run or a lookup did not finish, so these counts are not whole.")
     return code
 
 

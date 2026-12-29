@@ -68,23 +68,23 @@ def compare(result, seen):
 
 def print_report(report):
     lookup, unseen = report["lookup"], report["unseen"]
-    print(f"\n{lookup['entry']}: {lookup['status']}. {lookup['reason']}")
+    _cli.show(f"\n{lookup['entry']}: {lookup['status']}. {lookup['reason']}")
     if not report["finished"]:
-        print("  NOT CHECKED IN FULL: there may be ads this run did not get.")
+        _cli.show("  NOT CHECKED IN FULL: there may be ads this run did not get.")
         if unseen:
-            print(f"  {len(unseen)} of the ads that did arrive were not seen before:")
+            _cli.show(f"  {len(unseen)} of the ads that did arrive were not seen before:")
     elif lookup["status"] == "empty":
-        print("  The site reports no ads for these filters.")
+        _cli.show("  The site reports no ads for these filters.")
     elif report["first_check"]:
-        print(f"  First check of this entry, {len(unseen)} ads not seen before:")
+        _cli.show(f"  First check of this entry, {len(unseen)} ads not seen before:")
     elif unseen:
-        print(f"  {len(unseen)} of the {report['fetched']} ads fetched were not seen before:")
+        _cli.show(f"  {len(unseen)} of the {report['fetched']} ads fetched were not seen before:")
     else:
-        print(f"  Nothing new among the {report['fetched']} ads fetched.")
+        _cli.show(f"  Nothing new among the {report['fetched']} ads fetched.")
     for ad in unseen:
         _cli.print_ad(ad)
     if report["finished"] and "maxAdsPerAdvertiser" in lookup["reason"]:
-        print("  The maximum was reached. Ads beyond it were not checked: raise --max-ads to go further.")
+        _cli.show("  The maximum was reached. Ads beyond it were not checked: raise --max-ads to go further.")
 
 
 def main(argv=None):

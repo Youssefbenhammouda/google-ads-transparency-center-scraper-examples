@@ -30,6 +30,9 @@ environment. Do not start one unless the owner of the token asked for it.
 
 ## Rules to keep
 
+- The request that starts a run is sent once, by a client with `max_retries=0`: each repeat could
+  start another paid run. Reads keep the client's default retries. A caller's own `client` is used
+  as given. Only when the outcome of the start is unknown does the error say a run may have started.
 - Every run gets a spending limit. The default stays at 0.50 USD or less, and maximums stay small.
 - `RUN_SUMMARY` is always read. `complete` and `empty` are finished; `partial`, `blocked` and
   `not_found` are not. An unfinished lookup is never shown as "no ads" or "nothing new".
@@ -40,7 +43,9 @@ environment. Do not start one unless the owner of the token asked for it.
 - The token is read from the environment, and never printed, logged or stored. A token with
   whitespace or control characters is refused before the client gets it, because the HTTP library
   quotes a header it cannot send. `fetch_ads` turns client and network errors into `AdsFetchError`
-  without their cause, and any error text goes through `redact`.
+  without their cause, and any error text goes through `redact`. An answer that cannot be read is
+  reported by the error's type name only, because its text can quote part of the answer.
+- Examples print results with `_cli.show`, not `print`, so server text goes through `redact` too.
 - An example never ends in a traceback: `_cli.start` turns every error into a short message.
 - A run that did not end as `SUCCEEDED` gives a non-zero exit code, whatever its lookups say.
 - Tests never leave the machine. `FakeClient` checks each call against the signatures of the

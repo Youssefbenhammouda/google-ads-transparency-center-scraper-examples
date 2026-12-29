@@ -7,20 +7,20 @@ import _cli
 
 def print_advertisers(advertisers):
     for advertiser in advertisers:
-        print(f"  {advertiser['id']}  {advertiser.get('country') or '--'}  {advertiser['name']}")
+        _cli.show(f"  {advertiser['id']}  {advertiser.get('country') or '--'}  {advertiser['name']}")
 
 
 def print_matches(result):
     for lookup in result.summary:
         if lookup["entryType"] != "name":
-            print(f"{lookup['entry']} was read as a {lookup['entryType']}, not as a name.")
+            _cli.show(f"{lookup['entry']} was read as a {lookup['entryType']}, not as a name.")
         if lookup["matchedAdvertisers"]:
-            print("Matched advertisers:")
+            _cli.show("Matched advertisers:")
             print_advertisers(lookup["matchedAdvertisers"])
         if lookup["matchesMayBeIncomplete"]:
-            print("There may be more matches. Use a more exact name to reach them.")
+            _cli.show("There may be more matches. Use a more exact name to reach them.")
         if lookup["otherSuggestions"]:
-            print("Similar names, not matched:")
+            _cli.show("Similar names, not matched:")
             print_advertisers(lookup["otherSuggestions"])
 
 
@@ -48,7 +48,7 @@ def main(argv=None):
     _cli.print_lookups(result)
     if args.step == "find":
         print_matches(result)
-        print("Next: python examples/02_name_then_ids.py fetch ID [ID ...]")
+        _cli.show("Next: python examples/02_name_then_ids.py fetch ID [ID ...]")
     else:
         for ad in result.ads:
             _cli.print_ad(ad)

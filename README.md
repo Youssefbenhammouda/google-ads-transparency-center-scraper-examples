@@ -97,6 +97,8 @@ for ad in result.ads:
 
 `fetch_ads` also takes `region`, `date_from`, `date_to`, `formats`, `max_advertisers_per_name`, `include_details` and `proxy_configuration`. The Actor's page explains each of them. The defaults here are lower than the Actor's own: 20 ads for each advertiser instead of 200, and one advertiser for each name instead of 3.
 
+`fetch_ads` sends the request that starts the run only once, because each repeat could start another paid run. If the answer to it is lost, the error says that a run may have started: check Apify Console before you try again. If you pass your own `client`, it is used as it is. Build it with `ApifyClient(token=..., max_retries=0)`, because by default `apify-client` repeats that request up to four times when it fails.
+
 ## What you get
 
 One row per ad:
