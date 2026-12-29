@@ -29,7 +29,7 @@ def main(argv=None):
         print(f"  {name}: {count}")
     code = _cli.exit_code(result)
     if code:
-        print("Some lookups did not finish, so these counts are not whole.")
+        print("The run or a lookup did not finish, so these counts are not whole.")
     return code
 
 

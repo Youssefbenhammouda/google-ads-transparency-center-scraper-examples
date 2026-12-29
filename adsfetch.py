@@ -3,11 +3,15 @@
 import os
 import re
 import sys
+import textwrap
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
+import impit  # the HTTP library of apify-client, which lets its errors through
 from apify_client import ApifyClient
+from apify_client.errors import ApifyClientError
 
 ACTOR = "youssefb/google-ads-transparency-center-scraper"
 SUMMARY_KEY = "RUN_SUMMARY"
@@ -20,9 +24,11 @@ DEFAULT_MAX_CHARGE_USD = Decimal("0.50")
 # The other statuses are partial, blocked and not_found.
 FINISHED_STATUSES = ("complete", "empty")
 
+CHARGE_NOTE = "Ads delivered before the run ended may still have been charged."
+
 
 class AdsFetchError(Exception):
-    """The run could not be started, or it left no summary."""
+    """The run could not be started or read, or it left no summary. The text never holds the token."""
 
 
 @dataclass
@@ -36,6 +42,12 @@ class FetchResult:
 def is_finished(lookup):
     """True if the lookup ended normally, so its result can be relied on."""
     return lookup["status"] in FINISHED_STATUSES
+
+
+def redact(text):
+    """Return the text without the API token."""
+    token = os.environ.get("APIFY_TOKEN", "").strip()
+    return str(text).replace(token, "[APIFY_TOKEN]") if token else str(text)
 
 
 def build_input(
@@ -105,21 +117,26 @@ def fetch_ads(advertisers, *, max_total_charge_usd=DEFAULT_MAX_CHARGE_USD, clien
     `options` are the keyword arguments of `build_input`. `max_total_charge_usd`
     is the spending limit of the run. Read the summary before trusting the ads:
     a lookup without ads can be blocked, not only empty.
+
+    Raise ValueError for bad input, and AdsFetchError if the token is not usable,
+    Apify cannot be reached or answers with an error, or there is no summary.
     """
     run_input = build_input(advertisers, **options)
     limit = spending_limit(max_total_charge_usd)
     client = client or _client_from_environment()
 
-    run = client.actor(ACTOR).start(run_input=run_input, max_total_charge_usd=limit)
+    with _plain_errors("If the connection broke midway, a run may have started: check Apify Console."):
+        run = client.actor(ACTOR).start(run_input=run_input, max_total_charge_usd=limit)
     # Shown at once: if the wait is interrupted, the run goes on and can be found by this ID.
     print(f"Started run {run.id}, spending limit ${limit}. Waiting for it to end.", file=sys.stderr)
-    run = client.run(run.id).wait_for_finish() or run
+    with _plain_errors(f"Run {run.id} was started and may still be going: see it in Apify Console."):
+        run = client.run(run.id).wait_for_finish() or run
+        record = client.key_value_store(run.default_key_value_store_id).get_record(SUMMARY_KEY)
+        ads = list(client.dataset(run.default_dataset_id).iterate_items()) if record else []
 
-    record = client.key_value_store(run.default_key_value_store_id).get_record(SUMMARY_KEY)
     if record is None:
-        detail = f": {run.status_message}" if run.status_message else ""
-        raise AdsFetchError(f"Run {run.id} ended as {run.status} without a summary{detail}")
-    ads = list(client.dataset(run.default_dataset_id).iterate_items())
+        detail = f": {redact(run.status_message)}" if run.status_message else ""
+        raise AdsFetchError(f"Run {run.id} ended as {run.status} without a summary{detail}\n{CHARGE_NOTE}")
     return FetchResult(ads=ads, summary=record["value"], run_id=run.id, run_status=run.status)
 
 
@@ -132,8 +149,27 @@ def _check_date(value):
         raise ValueError(f"{value} is not a date written as YYYY-MM-DD")
 
 
+@contextmanager
+def _plain_errors(advice):
+    """Turn errors of the client and the network into a short AdsFetchError without the token."""
+    try:
+        yield
+    except ApifyClientError as error:
+        text = textwrap.shorten(redact(error), 300)
+        raise AdsFetchError(f"Apify's API request failed: {text} {advice}") from None
+    except (impit.HTTPError, OSError) as error:
+        # The text of these errors can quote the request, so only their name is shown.
+        name = type(error).__name__
+        raise AdsFetchError(f"Could not reach Apify's API ({name}). Check your connection. {advice}") from None
+
+
 def _client_from_environment():
-    token = os.environ.get("APIFY_TOKEN")
+    token = os.environ.get("APIFY_TOKEN", "").strip()
     if not token:
         raise AdsFetchError("Set the APIFY_TOKEN environment variable to your Apify API token.")
+    # The HTTP library quotes a header it cannot send, token included, so such a token stops here.
+    if not re.fullmatch(r"[!-~]+", token):
+        raise AdsFetchError(
+            "APIFY_TOKEN has a space, a line break or another character that a token cannot have. Copy the token again."
+        )
     return ApifyClient(token=token)

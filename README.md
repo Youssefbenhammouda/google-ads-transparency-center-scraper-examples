@@ -8,7 +8,25 @@ The Actor is [youssefb/google-ads-transparency-center-scraper](https://apify.com
 
 ## Quick start
 
-You need Python 3.11 or newer. Get this repository, open its folder, and install the one dependency:
+You need Python 3.11 or newer. Get this repository, open its folder, and create a virtual environment in it.
+
+macOS and Linux:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell refuses to run the second command, run `Set-ExecutionPolicy -Scope Process RemoteSigned` and try again. It applies to that window only.
+
+Then install the one dependency:
 
 ```
 python -m pip install -r requirements.txt
@@ -60,9 +78,9 @@ Every script has `--help` and these options:
 - `--max-charge` is the spending limit of the run in USD. The default is 0.50.
 - `--region` takes a two-letter country code. Without it you get ads shown anywhere.
 
-A script ends with exit code 0 if every lookup is `complete` or `empty`. It ends with another code if a lookup is `partial`, `blocked` or `not_found`, or if an error stopped it.
+A script ends with exit code 0 if the run succeeded and every lookup is `complete` or `empty`. It ends with another code if a lookup is `partial`, `blocked` or `not_found`, if the run failed, was aborted or timed out, or if an error stopped the script. Ads delivered before a run failed may still have been charged.
 
-**About the watch.** It keeps the ad IDs it has seen in `seen_ads.json`. "Not seen before" means not seen by this script. It does not mean that the ad started today: see `firstShown` for that. If an advertiser has more ads than `--max-ads`, the ads beyond the maximum are not checked, and the script says so. A lookup that did not finish does not change the file, so its unseen ads are reported again next time. Each run is a new paid run and pays for all the ads it returns, not only the unseen ones.
+**About the watch.** It keeps the ad IDs it has seen in `seen_ads.json`. "Not seen before" means not seen by this script. It does not mean that the ad started today: see `firstShown` for that. If an advertiser has more ads than `--max-ads`, the ads beyond the maximum are not checked, and the script says so. A lookup that did not finish does not change the file, so its unseen ads are reported again next time. An ad seen with one `--region` is not reported as new for another one, so use a separate `--state` file for each region. Each run is a new paid run and pays for all the ads it returns, not only the unseen ones.
 
 ## Use it in your own code
 

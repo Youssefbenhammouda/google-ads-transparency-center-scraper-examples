@@ -202,3 +202,46 @@ def test_watch_refuses_a_foreign_state_file_before_the_paid_run(example, use_cli
     with pytest.raises(ValueError, match="seen_ads.json"):
         example(WATCH).main(["nike.com"])
     assert client.started == []
+
+
+@pytest.mark.parametrize("content", ['{"nike.com": [{}]}', '{"nike.com": ["CR1", 2]}', "", "\xff"])
+def test_watch_refuses_a_damaged_state_file_before_the_paid_run(example, use_client, content):
+    client = use_client(summary=[])
+    with open("seen_ads.json", "w", encoding="latin-1") as file:
+        file.write(content)
+    with pytest.raises(ValueError, match="seen_ads.json is damaged.*No run was started"):
+        example(WATCH).main(["nike.com"])
+    assert client.started == []
+
+
+def test_watch_refuses_a_state_file_it_cannot_read(example, use_client, tmp_path):
+    client = use_client(summary=[])
+    (tmp_path / "seen_ads.json").mkdir()
+    with pytest.raises(ValueError, match="seen_ads.json cannot be read.*No run was started"):
+        example(WATCH).main(["nike.com"])
+    assert client.started == []
+
+
+def test_watch_does_not_repeat_an_ad_seen_under_another_entry(example, use_client, capsys):
+    old, new = ads_for("www.nike.com", 2)
+    with open("seen_ads.json", "w") as file:
+        json.dump({"nike.com": [old["creativeId"]]}, file)
+    use_client(ads=[old, new], summary=[lookup("complete", "www.nike.com", adsReturned=2)])
+    assert example(WATCH).main(["www.nike.com"]) == 0
+    out = capsys.readouterr().out
+    assert old["creativeId"] not in out
+    assert new["creativeId"] in out
+
+
+@pytest.mark.parametrize("run_status", ["FAILED", "ABORTED", "TIMED-OUT"])
+@pytest.mark.parametrize("summary", [[], [lookup("complete", "x.com")]], ids=["no lookups", "complete"])
+@pytest.mark.parametrize(
+    ("name", "argv"),
+    [(CSV, ["x.com"]), (NAME, ["find", "X"]), (DATES, ["x.com", "--from", "2026-12-01"]), (WATCH, ["x.com"])],
+)
+def test_a_run_that_did_not_succeed_is_a_failure(example, use_client, capsys, name, argv, summary, run_status):
+    use_client(summary=summary, run_status=run_status)
+    assert example(name).main(argv) == 1
+    out = capsys.readouterr().out
+    assert f"ended as {run_status}." in out
+    assert "may still have been charged" in out

@@ -8,9 +8,10 @@ from pathlib import Path
 # Lets the examples import adsfetch when run as `python examples/<name>.py`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from apify_client.errors import ApifyClientError
-
-import adsfetch
+try:
+    import adsfetch
+except ModuleNotFoundError as error:
+    sys.exit(f"Error: {error}. Install the packages first: python -m pip install -r requirements.txt")
 
 
 def new_parser(description):
@@ -47,10 +48,15 @@ def run(args, advertisers, **options):
     return adsfetch.fetch_ads(advertisers, max_total_charge_usd=args.max_charge, **options)
 
 
+def print_run_problem(result):
+    """Say so if the run itself did not succeed."""
+    if result.run_status != "SUCCEEDED":
+        print(f"The run {result.run_id} ended as {result.run_status}. {adsfetch.CHARGE_NOTE}")
+
+
 def print_lookups(result):
     """Print the status and reason of every lookup."""
-    if result.run_status != "SUCCEEDED":
-        print(f"The run ended as {result.run_status}.")
+    print_run_problem(result)
     for lookup in result.summary:
         print(f"{lookup['entry']}: {lookup['status']}, {lookup['adsReturned']} ads. {lookup['reason']}")
     counted = sum(lookup["adsReturned"] for lookup in result.summary)
@@ -63,8 +69,9 @@ def print_ad(ad):
 
 
 def exit_code(result):
-    """0 if every lookup finished, 1 if any is partial, blocked or not_found."""
-    return 0 if all(adsfetch.is_finished(lookup) for lookup in result.summary) else 1
+    """0 if the run succeeded and every lookup finished, otherwise 1."""
+    finished = all(adsfetch.is_finished(lookup) for lookup in result.summary)
+    return 0 if finished and result.run_status == "SUCCEEDED" else 1
 
 
 def check_writable(path):
@@ -78,12 +85,14 @@ def check_writable(path):
 
 
 def start(main):
-    """Run an example's main function and turn expected errors into one line."""
+    """Run an example's main function and turn errors into a short message, never a traceback."""
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # a name the console cannot show must not stop the example
     try:
         sys.exit(main())
-    except (adsfetch.AdsFetchError, ApifyClientError, ValueError, OSError) as error:
-        sys.exit(f"Error: {error}")
+    except (adsfetch.AdsFetchError, ValueError, OSError) as error:
+        sys.exit(f"Error: {adsfetch.redact(error)}")
     except KeyboardInterrupt:
         sys.exit("Stopped waiting. A run that had started goes on: abort it in Apify Console if you do not want it.")
+    except Exception as error:
+        sys.exit(f"Unexpected error, {type(error).__name__}: {adsfetch.redact(error)}")

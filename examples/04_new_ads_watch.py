@@ -15,11 +15,20 @@ def load_seen(path):
         return {}
     try:
         seen = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ValueError(f"{path} cannot be read ({error.strerror}). No run was started.") from None
     except ValueError:
         seen = None
-    if not isinstance(seen, dict) or not all(isinstance(ids, list) for ids in seen.values()):
-        raise ValueError(f"{path} is not a file written by this example")
+    if not isinstance(seen, dict) or not all(_is_id_list(ids) for ids in seen.values()):
+        raise ValueError(
+            f"{path} is damaged or was not written by this example. No run was started. "
+            "Repair the file, or move it away to start with an empty one."
+        )
     return seen
+
+
+def _is_id_list(value):
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
 
 def save_seen(seen, path):
@@ -96,13 +105,13 @@ def main(argv=None):
     if result is None:
         return 0
 
-    if result.run_status != "SUCCEEDED":
-        print(f"The run ended as {result.run_status}.")
+    _cli.print_run_problem(result)
     reports, updated = compare(result, seen)
     for report in reports:
         print_report(report)
     save_seen(updated, args.state)
-    return 0 if all(report["finished"] for report in reports) else 1
+    # A report is stricter than the lookup's status: it also needs every row.
+    return _cli.exit_code(result) if all(report["finished"] for report in reports) else 1
 
 
 if __name__ == "__main__":

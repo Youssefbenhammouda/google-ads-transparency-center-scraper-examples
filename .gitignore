@@ -10,6 +10,7 @@ venv/
 .env.*
 
 # What the examples write
-/*.csv
-/*.json
-/*.json.tmp
+*.csv
+*.json
+*.json.tmp
+!/tests/fixtures/*.json

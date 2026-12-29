@@ -8,7 +8,7 @@ its input, output and prices: https://apify.com/youssefb/google-ads-transparency
 
 | Path | Holds |
 |---|---|
-| `adsfetch.py` | `build_input` (checks and builds the Actor's input), `fetch_ads` (starts a run, waits, returns ads and summary), `is_finished` |
+| `adsfetch.py` | `build_input` (checks and builds the Actor's input), `fetch_ads` (starts a run, waits, returns ads and summary), `is_finished`, `redact` |
 | `examples/_cli.py` | Shared options, `--dry-run`, printing, exit codes, error handling |
 | `examples/01_` to `04_` | One script per use, each with `main(argv)` |
 | `tests/conftest.py` | `FakeClient`, the stand-in for the Apify client |
@@ -37,9 +37,15 @@ environment. Do not start one unless the owner of the token asked for it.
 - `complete` can also mean that the maximum was reached, so more ads may exist. Say so in output.
 - Check files before the paid run (`check_writable`, `load_seen`), so a paid result is not lost.
 - `--dry-run` prints only the input on stdout. Everything else goes to stderr.
-- The token is read from the environment, and never printed, logged or stored.
-- Tests never reach the network. `FakeClient` checks each call against the signatures of the
-  installed `apify-client`, so a changed method fails the tests.
+- The token is read from the environment, and never printed, logged or stored. A token with
+  whitespace or control characters is refused before the client gets it, because the HTTP library
+  quotes a header it cannot send. `fetch_ads` turns client and network errors into `AdsFetchError`
+  without their cause, and any error text goes through `redact`.
+- An example never ends in a traceback: `_cli.start` turns every error into a short message.
+- A run that did not end as `SUCCEEDED` gives a non-zero exit code, whatever its lookups say.
+- Tests never leave the machine. `FakeClient` checks each call against the signatures of the
+  installed `apify-client`, so a changed method fails the tests. `tests/test_token.py` uses the real
+  client against 127.0.0.1.
 - Examples use companies as advertisers, never private individuals.
 
 ## apify-client
