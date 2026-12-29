@@ -1,0 +1,25 @@
+[
+  {
+    "entry": "https://adstransparency.google.com/advertiser/AR18378488041124659201?region=FR",
+    "entryType": "id",
+    "status": "complete",
+    "reason": "Stopped at maxAdsPerAdvertiser (10); the site has more ads.",
+    "adsReturned": 10,
+    "adsAlreadyDelivered": 0,
+    "pagesFetched": 1,
+    "duplicateEntries": [],
+    "matchedAdvertisers": [
+      {
+        "id": "AR18378488041124659201",
+        "name": "Nike Retail BV",
+        "fetched": true,
+        "adsReturned": 10,
+        "adsAlreadyDelivered": 0,
+        "pagesFetched": 1,
+        "reason": "Stopped at maxAdsPerAdvertiser (10); the site has more ads."
+      }
+    ],
+    "matchesMayBeIncomplete": false,
+    "otherSuggestions": []
+  }
+]

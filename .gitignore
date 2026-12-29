@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Credentials
+.env
+.env.*
+
+# What the examples write
+/*.csv
+/*.json
+/*.json.tmp

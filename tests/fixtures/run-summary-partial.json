@@ -1,0 +1,25 @@
+[
+  {
+    "entry": "AR18378488041124659201",
+    "entryType": "id",
+    "status": "partial",
+    "reason": "Cut short: the run reached the user's spending limit.",
+    "adsReturned": 34,
+    "adsAlreadyDelivered": 0,
+    "pagesFetched": 1,
+    "duplicateEntries": [],
+    "matchedAdvertisers": [
+      {
+        "id": "AR18378488041124659201",
+        "name": "Nike Retail BV",
+        "fetched": true,
+        "adsReturned": 34,
+        "adsAlreadyDelivered": 0,
+        "pagesFetched": 1,
+        "reason": "Cut short: the run reached the user's spending limit."
+      }
+    ],
+    "matchesMayBeIncomplete": false,
+    "otherSuggestions": []
+  }
+]

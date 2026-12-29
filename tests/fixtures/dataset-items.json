@@ -1,0 +1,54 @@
+[
+  {
+    "entry": "https://adstransparency.google.com/advertiser/AR18378488041124659201?region=FR",
+    "advertiserId": "AR18378488041124659201",
+    "advertiserName": "Nike Retail BV",
+    "creativeId": "CR14084500117927231489",
+    "format": "text",
+    "firstShown": "2025-10-22",
+    "lastShown": "2026-12-27",
+    "imageUrl": "https://tpc.googlesyndication.com/archive/simgad/16153723688917575325",
+    "previewUrl": null,
+    "adUrl": "https://adstransparency.google.com/advertiser/AR18378488041124659201/creative/CR14084500117927231489?region=anywhere",
+    "scrapedAt": "2026-12-27T16:23:10+00:00"
+  },
+  {
+    "entry": "https://adstransparency.google.com/advertiser/AR18378488041124659201?region=FR",
+    "advertiserId": "AR18378488041124659201",
+    "advertiserName": "Nike Retail BV",
+    "creativeId": "CR16708981596870410241",
+    "format": "text",
+    "firstShown": "2025-10-22",
+    "lastShown": "2026-12-27",
+    "imageUrl": null,
+    "previewUrl": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=9737882789&creativeId=779963514475&uiFeatures=12,54&adGroupId=186886411123&assets=%3DH4sIAAAAAAAAAONS5OLkONS1aPIvDgFGLk6OVzN-THoEYX6GMJml2Dn-Tf_17R6nFDtH4_Qlz9eARBbv3rkDLPL7z5PHYMalzTt23OMEAPsePc1QAAAA&allowedVariations=39&sig=ACiVB_zN1F9_7Cii5IEjlYdL917S1Z5jtQ&htmlParentId=fletch-render-9210629531774281801&responseCallback=fletchCallback9210629531774281801",
+    "adUrl": "https://adstransparency.google.com/advertiser/AR18378488041124659201/creative/CR16708981596870410241?region=anywhere",
+    "scrapedAt": "2026-12-27T16:23:10+00:00"
+  },
+  {
+    "entry": "https://adstransparency.google.com/advertiser/AR18378488041124659201?region=FR",
+    "advertiserId": "AR18378488041124659201",
+    "advertiserName": "Nike Retail BV",
+    "creativeId": "CR03850946825250930689",
+    "format": "text",
+    "firstShown": "2025-10-23",
+    "lastShown": "2026-12-27",
+    "imageUrl": null,
+    "previewUrl": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=6641722700&creativeId=775733022850&uiFeatures=12,54&adGroupId=188782873351&assets=%3DH4sIAAAAAAAAAOPS4eLk-LPu6YSjXALMXJwcV6dsffOCR4CRi5PjBoK5c9G0H-94BJil2Dn-d9-bdJBRip1j86knp_8wSbFzHP18ZsJzHil2jjOnr24_xCHFzrH31KK7Z0BSkxZPm7QZpLhrIYgBAGglIWZtAAAA&allowedVariations=39&sig=ACiVB_wPo58J5MjAu74ZKEwvo_CE1ZOUWw&htmlParentId=fletch-render-2510391653350223845&responseCallback=fletchCallback2510391653350223845",
+    "adUrl": "https://adstransparency.google.com/advertiser/AR18378488041124659201/creative/CR03850946825250930689?region=anywhere",
+    "scrapedAt": "2026-12-27T16:23:10+00:00"
+  },
+  {
+    "entry": "https://adstransparency.google.com/advertiser/AR18378488041124659201?region=FR",
+    "advertiserId": "AR18378488041124659201",
+    "advertiserName": "Nike Retail BV",
+    "creativeId": "CR14765840630114418689",
+    "format": "text",
+    "firstShown": "2026-06-22",
+    "lastShown": "2026-12-27",
+    "imageUrl": "https://tpc.googlesyndication.com/archive/simgad/8872897289127945925",
+    "previewUrl": null,
+    "adUrl": "https://adstransparency.google.com/advertiser/AR18378488041124659201/creative/CR14765840630114418689?region=anywhere",
+    "scrapedAt": "2026-12-27T16:23:10+00:00"
+  }
+]

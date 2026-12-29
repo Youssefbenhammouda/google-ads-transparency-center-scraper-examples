@@ -1,0 +1,95 @@
+{
+    "title": "Google Ads Transparency Center Scraper input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "advertisers": {
+            "title": "Advertisers",
+            "type": "array",
+            "description": "Enter advertiser names, website domains, advertiser IDs (AR and 20 digits) or pasted Transparency Center links, one per line. A link must be an advertiser page or a domain search. Its region, dates, format and platform are ignored: the fields below decide. A name is a search with up to 10 matches; an ID is exact. The cheapest precise way: run a name once with low maximums, read the matched advertisers in RUN_SUMMARY, then use their IDs.",
+            "editor": "stringList",
+            "prefill": [
+                "nike.com"
+            ],
+            "minItems": 1,
+            "items": {
+                "type": "string"
+            }
+        },
+        "region": {
+            "title": "Region",
+            "type": "string",
+            "description": "Two-letter country code, for example US or FR. Only ads shown in that country are returned. Leave empty for anywhere.",
+            "editor": "textfield",
+            "pattern": "^([A-Za-z]{2})?$"
+        },
+        "dateFrom": {
+            "title": "Shown from",
+            "type": "string",
+            "description": "Only ads shown on or after this date (YYYY-MM-DD). Without an end date, today is used.",
+            "editor": "datepicker",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "dateTo": {
+            "title": "Shown until",
+            "type": "string",
+            "description": "Only ads shown on or before this date (YYYY-MM-DD). Needs a start date as well.",
+            "editor": "datepicker",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "formats": {
+            "title": "Ad formats",
+            "type": "array",
+            "description": "Leave empty for all formats.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "text",
+                    "image",
+                    "video"
+                ],
+                "enumTitles": [
+                    "Text",
+                    "Image",
+                    "Video"
+                ]
+            },
+            "uniqueItems": true
+        },
+        "maxAdsPerAdvertiser": {
+            "title": "Maximum ads per advertiser",
+            "type": "integer",
+            "description": "Stop after this many ads for each fetched advertiser or domain. A name can fetch several advertisers, so it can return up to this number times the maximum advertisers per name.",
+            "default": 200,
+            "prefill": 20,
+            "minimum": 1
+        },
+        "maxAdvertisersPerName": {
+            "title": "Maximum advertisers per name",
+            "type": "integer",
+            "description": "A name is a search: it can match many advertisers, for example one per country. Up to 10 matches per name are read from the site. Only this many of them are fetched, in the site's order. RUN_SUMMARY lists the up to 10 matches and marks the skipped ones, so you can run again with their exact IDs. Does not affect domains, IDs or links.",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 10
+        },
+        "includeDetails": {
+            "title": "Include details",
+            "type": "boolean",
+            "description": "Also fetch each ad's regions, impression ranges and variations. This multiplies the requests: one extra per ad, where a plain lookup needs one per 100 ads. That makes a run much slower and much more likely to be blocked, so details are fetched for at most 20 ads per run; the other ads are delivered without them, at the same price, and the lookup is marked partial.",
+            "default": false
+        },
+        "proxyConfiguration": {
+            "title": "Proxy",
+            "type": "object",
+            "description": "Optional. No proxy is used by default. One address is used for the whole run. If the proxy you choose cannot be used, the run fails instead of connecting without it.",
+            "editor": "proxy",
+            "default": {
+                "useApifyProxy": false
+            }
+        }
+    },
+    "required": [
+        "advertisers"
+    ]
+}
